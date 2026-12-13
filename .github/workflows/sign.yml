@@ -3,17 +3,21 @@ name: Sign
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: nz-daily-sign
+
 jobs:
-  build:
+  sign:
     runs-on: ubuntu-latest
-    env:
-      COOKIES: ${{ secrets.COOKIES }}
-      PUSH_KEY: ${{ secrets.PUSH_KEY }}
+    timeout-minutes: 8
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python 3.13
         uses: actions/setup-python@v6
@@ -21,11 +25,12 @@ jobs:
           python-version: '3.13'
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt
 
-      - name: Sign
-        shell: bash
-        run: |
-          python main.py
+      - name: Sign four accounts
+        env:
+          COOKIES_1: ${{ secrets.COOKIES_1 }}
+          COOKIES_2: ${{ secrets.COOKIES_2 }}
+          COOKIES_3: ${{ secrets.COOKIES_3 }}
+          COOKIES_4: ${{ secrets.COOKIES_4 }}
+        run: python sign_ci.py
